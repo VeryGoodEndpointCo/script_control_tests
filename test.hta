@@ -1,0 +1,30 @@
+<!-- Script control test: HTML Application (.hta), run by mshta.exe
+     Harmless. If it runs, it shows this window and adds one line to %TEMP%\script-control-tests.log.
+     If application control is working, it is blocked before any of this happens. -->
+<html>
+<head>
+<title>Script control test: HTA</title>
+<hta:application id="sctest" applicationname="ScriptControlTest" border="dialog" maximizebutton="no" minimizebutton="no" scroll="no" />
+<script language="JScript">
+window.resizeTo(620, 240);
+function pad(n) { return (n < 10 ? "0" : "") + n; }
+window.onload = function () {
+    var d = new Date();
+    var stamp = d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + "T" + pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds());
+    var sh = new ActiveXObject("WScript.Shell");
+    var fso = new ActiveXObject("Scripting.FileSystemObject");
+    var logPath = sh.ExpandEnvironmentStrings("%TEMP%") + "\\script-control-tests.log";
+    var f = fso.OpenTextFile(logPath, 8, true);
+    f.WriteLine(stamp + "  HTA  RAN  (host: mshta.exe)");
+    f.Close();
+    document.getElementById("log").innerText = "Logged to " + logPath;
+};
+</script>
+</head>
+<body style="font-family: 'Segoe UI', sans-serif; font-size: 10pt; padding: 12px">
+<h3 style="color: #b00000; margin-top: 0">SCRIPT CONTROL TEST: HTA RAN</h3>
+<p>Application control did NOT block this HTA.</p>
+<p id="log"></p>
+<button onclick="window.close()">Close</button>
+</body>
+</html>
